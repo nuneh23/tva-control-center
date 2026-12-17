@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Courier+Prime&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&display=swap');
+@import "tailwindcss";
+
+@theme {
+    --color-tva-orange: #E8742A;
+    --color-tva-cream: #F3E6CB;
+    --color-tva-dark: #1A1410;
+    --color-tva-green: #7FE3A1;
+    --color-tva-red: #D9381E;
+    --font-heading: 'Bebas Neue', sans-serif;
+    --font-body: 'Courier Prime', monospace;
+    --font-type: 'Special Elite', monospace;
+}
+
+body {
+    background: var(--color-tva-dark);
+    color: var(--color-tva-cream);
+    font-family: var(--font-body);
+    margin: 0;
+}
+
+/* CRT scanline effect */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0) 0px,
+        rgba(0,0,0,0) 2px,
+        rgba(0,0,0,0.15) 3px
+    );
+}
