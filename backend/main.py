@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from database import get_conn, init_db
+from detect import get_flags, run_detection
 from ingest import ingest_repo
 
 app = FastAPI(title="TVA Control Center")
@@ -40,8 +41,8 @@ def list_repos():
     conn = get_conn()
     rows = conn.execute(
         """SELECT r.name, r.source, r.ingested_at, COUNT(c.id) AS commits
-        FROM repos r LEFT JOIN commits c ON c.repo_id = r.id
-        GROUP BY r.id"""
+           FROM repos r LEFT JOIN commits c ON c.repo_id = r.id
+           GROUP BY r.id"""
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
@@ -59,9 +60,26 @@ def get_commits(repo_name: str, limit: int = 50):
     rows = conn.execute(
         """SELECT hash, author_name, committed_at, hour, message,
                   files_changed, insertions, deletions, is_merge
-        FROM commits WHERE repo_id = ?
-        ORDER BY committed_at DESC LIMIT ?""",
+           FROM commits WHERE repo_id = ?
+           ORDER BY committed_at DESC LIMIT ?""",
         (repo["id"], limit),
     ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+
+@app.post("/api/detect/{repo_name}")
+def detect(repo_name: str, contamination: float = 0.05):
+    contamination = min(max(contamination, 0.01), 0.2)
+    try:
+        return run_detection(repo_name, contamination)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/flags/{repo_name}")
+def flags(repo_name: str, limit: int = 20):
+    try:
+        return get_flags(repo_name, limit)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))

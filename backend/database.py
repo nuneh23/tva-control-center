@@ -23,7 +23,6 @@ def init_db():
         source TEXT NOT NULL,
         ingested_at TEXT NOT NULL
     );
-
     CREATE TABLE IF NOT EXISTS commits (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         repo_id INTEGER NOT NULL,
@@ -39,6 +38,17 @@ def init_db():
         deletions INTEGER,
         is_merge INTEGER,
         UNIQUE(repo_id, hash)
+    );
+    CREATE TABLE IF NOT EXISTS flags (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        repo_id INTEGER NOT NULL,
+        commit_hash TEXT NOT NULL,
+        anomaly_score REAL NOT NULL,
+        severity TEXT NOT NULL,
+        reasons TEXT NOT NULL,
+        detected_at TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open',
+        UNIQUE(repo_id, commit_hash)
     );
     """)
     conn.commit()
