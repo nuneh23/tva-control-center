@@ -5,6 +5,8 @@ from pydantic import BaseModel
 from database import get_conn, init_db
 from detect import get_flags, run_detection
 from ingest import ingest_repo
+from insights import compare_detectors, hotspots, weekly_summary
+from nexus import get_nexus, run_nexus
 
 app = FastAPI(title="TVA Control Center")
 
@@ -81,5 +83,45 @@ def detect(repo_name: str, contamination: float = 0.05):
 def flags(repo_name: str, limit: int = 20):
     try:
         return get_flags(repo_name, limit)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.post("/api/nexus/{repo_name}")
+def nexus_run(repo_name: str):
+    try:
+        return run_nexus(repo_name)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/nexus/{repo_name}")
+def nexus_list(repo_name: str):
+    try:
+        return get_nexus(repo_name)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.get("/api/summary/{repo_name}")
+def summary(repo_name: str):
+    try:
+        return weekly_summary(repo_name)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.get("/api/hotspots/{repo_name}")
+def file_hotspots(repo_name: str, limit: int = 10):
+    try:
+        return hotspots(repo_name, limit)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.get("/api/compare/{repo_name}")
+def compare(repo_name: str):
+    try:
+        return compare_detectors(repo_name)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

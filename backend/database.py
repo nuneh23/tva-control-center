@@ -50,6 +50,29 @@ def init_db():
         status TEXT NOT NULL DEFAULT 'open',
         UNIQUE(repo_id, commit_hash)
     );
+    CREATE TABLE IF NOT EXISTS commit_files (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    repo_id INTEGER NOT NULL,
+    commit_hash TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    insertions INTEGER,
+    deletions INTEGER,
+    UNIQUE(repo_id, commit_hash, file_path)
+);
+
+    CREATE TABLE IF NOT EXISTS nexus_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    repo_id INTEGER NOT NULL,
+    week_start TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    description TEXT NOT NULL,
+    commits_before REAL,
+    commits_after REAL,
+    size_before REAL,
+    size_after REAL,
+    detected_at TEXT NOT NULL,
+    UNIQUE(repo_id, week_start)
+);
     """)
     conn.commit()
-    conn.close()
+    conn.close()  
